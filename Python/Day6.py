@@ -79,15 +79,16 @@ def partOne(filename):
 def partTwo(filename,coord,cell):
     _,grid,_ = getGrid(filename)
     grid = np.array(grid)
-    c1 = np.argwhere(grid == 1) # -> [47,30]
+    c1 = np.argwhere(grid == 1)
     c1= c1[0]
-    c2 = np.argwhere(grid == 2) # -> [29,59]
+    c2 = np.argwhere(grid == 2)
     c2= c2[0]
-    c3 = np.argwhere(grid == 3) # -> [56,35]
+    c3 = np.argwhere(grid == 3)
     c3= c3[0]
 
     x = [c1[0],c2[0],c3[0]]
     x_tilda = [coord[0][0],coord[1][0],coord[2][0]]
+    
     y = [c1[1],c2[1],c3[1]]
     y_tilda = [coord[0][1],coord[1][1],coord[2][1]]
 
