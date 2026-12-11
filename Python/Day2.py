@@ -13,11 +13,9 @@ def computeDist(seq):
     return dist
 
 def partOne(program):
-    currPos = 1
     return computeDist([dic[p] for p in program])
 
 def partTwo(program):
-    currPos = 1#dic[program[0]]
     l = [dic[p] for p in program]
     l.sort(reverse=True)
     ordered = [v for v in l if v == 1]
