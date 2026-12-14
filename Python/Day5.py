@@ -13,13 +13,6 @@ def convertToOct(value):
         value = value//8    
     return int("".join(res[::-1]))
 
-""" def convertToOct(value):
-    res=[]
-    while(value>0):
-        res.append(value%8)
-        value = value//8    
-    return np.sum([v*10**i for i,v in enumerate(res)]) """
-
 def processor(value, key):
     if(key=='bksp'):
             if(value < 10):

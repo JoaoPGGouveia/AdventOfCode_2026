@@ -31,16 +31,13 @@ def minNumber(s):
         aux = s
         while(len(aux)%(i+1)!=0):
             aux+='?'
-        #print(f'probe - {probe} | aux - {aux}')
         for j in range((i+1),len(aux)-i,(i+1)):
             probe2 = aux[j:j+(i+1)]
-            #print(f'{probe} - {probe2}')
             if(compareCodes(probe,probe2)):
                 probe = mergeCodes(probe,probe2)
             else:
                 found=False 
                 break
-        #print(f'O j deu {j} e deveria ter dado {len(aux)-(i+1)}')
         if(found):
             return i+1
         i+=1
