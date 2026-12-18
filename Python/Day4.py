@@ -51,6 +51,7 @@ def main(filename):
             res+=minNumber(line.strip('\n'))
     return res
 # Tests
+
 """ print(f'{minNumber("rgbrgbrgbr")} - 3')
 print(f'{minNumber("?rv")} - 2')
 print(f'{minNumber("o??v???y")} - 5')
