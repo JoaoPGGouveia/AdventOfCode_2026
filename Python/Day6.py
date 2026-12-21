@@ -114,5 +114,5 @@ def partTwo(filename,coord,cell):
 
 
 print(partOne('day6_input.txt'))
-print(partTwo('day6_input_tst.txt',[[11,20],[10,22],[12,20]],7))
+print(partTwo('day6_tst.txt',[[11,20],[10,22],[12,20]],7))
 print(partTwo('day6_input.txt',[[47,30],[29,59],[56,35]],2026))

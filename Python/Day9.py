@@ -137,6 +137,7 @@ gridComplete,processor = completeGrid(grid)
 print(computeCost(gridComplete))
 
 '''Part II'''
+#Missing Loop Detection
 
 from ortools.sat.python import cp_model
 
@@ -190,14 +191,16 @@ def getModel():
                         else:
                             model.add_bool_or([symb[r,c+1,'|'], symb[r,c+1,'L'], symb[r,c+1,'F'], symb[r,c+1,'#']]).only_enforce_if(symb[r, c, s])
             model.add_exactly_one(symb[r, c, s] for s in symbols)
-
-solver = cp_model.CpSolver()
-
-#This would be needed if our goal was to minimize the cost. It is not...
-""" model.minimize(sum(costs[s] * symb[r, c, s] * (1+r+1000*c)
+    #This would be needed if our goal was to minimize the cost. It is not...
+    """ model.minimize(sum(costs[s] * symb[r, c, s] * (1+r+1000*c)
                    for r in range(numRows)
                    for c in range(numCols)
                    for s in symbols)) """
+
+    return model,symb
+
+solver = cp_model.CpSolver()
+model,symb = getModel()
 status = solver.Solve(model)
 for key in symb.keys():
     if(solver.value(symb[key])==1):

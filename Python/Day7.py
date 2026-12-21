@@ -98,12 +98,3 @@ x = variables['X']
 shovel = variables['SHOVEL']
 print(f'[{model.evaluate(shovel[0])},{model.evaluate(shovel[1])}]')
 print(f'[{model.evaluate(x[0])},{model.evaluate(x[1])}]')
-
-n=0
-for var in variables.keys():
-    v = variables[var]
-    x = model.evaluate(v[0])
-    y = model.evaluate(v[1])
-    if(x==0 and y==0):
-        n+=1
-        print(f'{var} - [{x},{y}] - {n}')
