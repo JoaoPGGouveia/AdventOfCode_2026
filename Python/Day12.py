@@ -1,4 +1,5 @@
 import time
+inverted = {'n':'s','s':'n','w':'e','e':'w'}
 
 """ Part I """
 # Starting with room T do 8 consecutive recursive expansions
@@ -30,17 +31,10 @@ class Room:
     def getCost(self):
         return self.costs
 
-'''
-The procedure
-1 - Pick a starting node. Mark it as visited and put it in the waiting line.
-2 - Take the node at the front of the line.
-3 - Look at all its neighbors. For each neighbor that has not been visited yet, mark it visited and add it to the back of the line.
-4 - Repeat steps 2 and 3 until the line is empty.'''
-
 def printMatrix(matrix):
-
+    print()
     for line in matrix:
-        print(" ".join(str(line)))
+        print(line)
     print()
 
 def nullList(w,h):
@@ -63,16 +57,19 @@ def computeDist(parents,o,e):
         parent = parents[y][x]
         x = parent[0]
         y = parent[1]
-    return dist
+    return dist+1 #This needs to count every place visited
+
+def getCost(costMatrix):
+    coords = ['n','s','e','w']
+    costs={}
+    for i in range(len(coords)):
+        for j in range(len(coords)):
+            if(i!=j):
+                costs[coords[i]+coords[j]] = costMatrix[i][j]
+
+    return costs
 
 def computeCosts(grid):
-    costs= {'ns':-1,
-    'ne':-1,
-    'nw':-1,
-    'se':-1,
-    'sw':-1,
-    'ew':-1}
-
     costMatrix = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
 
     h = len(grid)
@@ -104,18 +101,95 @@ def computeCosts(grid):
             if(e!=o):
                 dist = computeDist(parents,points[o],points[e])
                 costMatrix[o][e] = dist
-    costs['ns'] = costMatrix[0][1]
-    costs['ne'] = costMatrix[0][2]
-    costs['nw'] = costMatrix[0][3]
-    costs['se'] = costMatrix[1][2]
-    costs['sw'] = costMatrix[1][3]
-    costs['ew'] = costMatrix[2][3]
 
-    return costs
+    return getCost(costMatrix)
 
-def computeCostsRecursive(room,rooms):
-    return -1
+def computeDistWeighted(parents,o,e,costs,grid,entrySide,exitSide):
+    
+    cost = 0
+    p = e
+    entryS = entrySide
+    j=0
+    while(p[1]!=o[1]):
+        #Cost of traveling through the rooms
+        coords = p[1]
+        x = coords[0]
+        y = coords[1]
+        roomType = grid[y][x]
+        if(parents[y][x]==None):
+            return -1
+        parent = parents[y][x]
 
+        exitS = parent[0]
+        coords = parent[1]
+        cost += costs[roomType][entryS+exitS]
+        j+=1
+        p = (exitS,coords)
+        entryS = inverted[exitS]
+    
+    #Cost of traveling through the last room
+    coords = o[1]
+    x = coords[0]
+    y = coords[1]
+    roomType = grid[y][x]
+    cost += costs[roomType][entryS+exitSide]
+    return cost
+
+#This is a variant of the BFS algorithm where it also stores the direction of the "door" where we entered the room. That can be used for the path reconstruction
+def computeCostsRecursive(costs,maps):
+    costs_new = {}
+    for room in maps.keys():
+        
+        costMatrix = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+        grid = maps[room]
+
+        h = len(grid)
+        w = len(grid)
+        mW = w//2
+        mH = h//2
+
+        points = [('n',[mW,0]),('s',[mW,h-1]),('e',[w-1,mH]),('w',[0,mH])] #N-S-E-W
+
+        dirs = [('w',[-1,0]),('e',[1,0]),('n',[0,-1]),('s',[0,1])]
+
+        for o in range(len(points)):
+            parents = nullList(w,h)
+            toVisit = [points[o]] #(entrySide,coordinates)
+            visited = [points[o][1]] #(coordinates)
+            while len(toVisit)>0:
+                currPoint = toVisit.pop(0)
+                entryPoint = currPoint[0]
+                coord = currPoint[1]
+                x = coord[0]
+                y = coord[1]
+                roomType = grid[y][x]
+                roomCosts = costs[roomType]
+                for d in dirs:
+                    exitPoint = d[0]
+                    if(exitPoint == entryPoint):
+                        continue
+                    if(roomCosts[entryPoint+exitPoint]==-1):
+                        continue
+                    dc = d[1]
+                    x1 = x+dc[0]
+                    y1 = y+dc[1]
+                    if(x1>=0 and x1<w and y1>=0 and y1<h and [x1,y1] not in visited):
+                        toVisit.append((inverted[exitPoint],[x1,y1]))
+                        visited.append([x1,y1])
+                        parents[y1][x1] = (inverted[exitPoint],[x,y])# (where it came from, coordinates)
+            for e in range(len(points)):
+                if(e!=o):
+                    lastPoint = points[e]
+                    coords = lastPoint[1]
+                    x = coords[0]
+                    y = coords[1]
+                    exitPoint = lastPoint[0]
+                    dist = computeDistWeighted(parents,points[o],points[e],costs,grid,points[e][0],points[o][0])
+                    costMatrix[o][e] = dist
+
+        costs_new[room] = getCost(costMatrix)
+
+    return costs_new
 
 def getRooms(filename):
     rooms = {}
@@ -141,14 +215,18 @@ def getRooms(filename):
     rooms[name]=Room(name,recursiveMap,mundaneMap,computeCosts(mundaneMap))
     return rooms
 
+t1 = time.time()
 rooms = getRooms("day12_input.txt")
+print(time.time()-t1)
+recursive = {}
+costs   = {}
+for key in rooms.keys():
+    recursive[key]=rooms[key].getRecursive()
+    costs[key]=rooms[key].getCost()
 
-""" for room in rooms.values():
-    print(f'Room {room.getName()}')
-    print()
-    print("\n".join(room.getRecursive()))
-    print()
-    print("\n".join(room.getMundane()))
-    print()
-    print(room.getCost())
-    print("-----------------") """
+for i in range(8):
+    t1 = time.time()
+    costs = computeCostsRecursive(costs,recursive) 
+    print(f'Iteration {i} - {costs['T']['ew']-1} - {time.time()-t1}') #The -1 here discounts the starting point
+
+#This implementation is such that every iteration takes approximatelly the same amount of time. That time depends only on the size of the room
