@@ -133,74 +133,104 @@ def completeGrid(grid):
 
 grid = getGrid('day9_input.txt')
 gridComplete,processor = completeGrid(grid)
-#printGrid(gridComplete)
 print(computeCost(gridComplete))
 
 '''Part II'''
-#Missing Loop Detection
 
 from ortools.sat.python import cp_model
 
-def getModel():
+#Needed to give an ID to each place on the grid
+def node(r, c, numCols):
+    return r * numCols + c
 
+def getModel(processor):
+    #Processor gives each possible simbol for a certain place on the grid
     model = cp_model.CpModel()
     symb = {}
+    arcs=[]
 
-    symbols = costs.keys()
+    symbols = list(costs.keys())
+    #symbols.remove('.')
     numCols = len(grid[0])
     numRows = len(grid)
 
+    #Create the variables and create skip cells
     for c in range(numCols):
         for r in range(numRows):
             for s in symbols:
                 symb[r,c,s] = model.new_bool_var(f'{r}_{c}_{s}')
+            skip = model.new_bool_var(f'skip_{r}_{c}')
+            model.add(skip == sum(symb[r,c,s] for s in ["#"]))
+            arcs.append((node(r, c,numCols), node(r, c,numCols), skip))
 
+    #Create the constrains and the loop
     for r in range(numRows):
-        #print(grid[r])
         for c in range(numCols):
-            for s in symbols:
-                
+            # Symbol Layer
+            for s in symbols:                
                 if(s not in processor[r][c]):
                     model.add_bool_and(symb[r,c,s].Not())
                 elif(len(processor[r][c])==1):
                     model.add_bool_and(symb[r,c,s])
-                    #print(f'[{r},{c}] - {s} -> {processor[r][c]} -> Added 1')
                 else:
                     #top
                     if(r>0):
+                        rr = r-1
+                        cc = c
                         if(s in ['|','L','J']):
-                            model.add_bool_or([symb[r-1,c,'|'], symb[r-1,c,'7'], symb[r-1,c,'F']]).only_enforce_if(symb[r, c, s])                    
+                            model.add_bool_or([symb[rr,cc,'|'], symb[rr,cc,'7'], symb[rr,cc,'F']]).only_enforce_if(symb[r, c, s])                  
                         else:
-                            model.add_bool_or([symb[r-1,c,'-'], symb[r-1,c,'L'], symb[r-1,c,'J'], symb[r-1,c,'#']]).only_enforce_if(symb[r, c, s])                    
+                            model.add_bool_or([symb[rr,cc,'-'], symb[rr,cc,'L'], symb[rr,cc,'J'], symb[rr,cc,'#']]).only_enforce_if(symb[r, c, s])                  
                     #bot
                     if(r<numRows-1):
+                        rr = r+1
+                        cc = c
                         if(s in ['-','L','J']):
-                            model.add_bool_or([symb[r+1,c,'-'], symb[r+1,c,'7'], symb[r+1,c,'F'], symb[r+1,c,'#']]) .only_enforce_if(symb[r, c, s])                                       
+                            model.add_bool_or([symb[rr,cc,'-'], symb[rr,cc,'7'], symb[rr,cc,'F'], symb[rr,cc,'#']]) .only_enforce_if(symb[r, c, s])                                   
                         else:
-                            model.add_bool_or([symb[r+1,c,'|'], symb[r+1,c,'L'], symb[r+1,c,'J']]).only_enforce_if(symb[r, c, s])
+                            model.add_bool_or([symb[rr,cc,'|'], symb[rr,cc,'L'], symb[rr,cc,'J']]).only_enforce_if(symb[r, c, s])
                     #left
                     if(c>0):
+                        rr = r
+                        cc = c-1
                         if(s in ['|','L','F']):
-                            model.add_bool_or([symb[r,c-1,'|'], symb[r,c-1,'7'], symb[r,c-1,'J'], symb[r,c-1,'#']]).only_enforce_if(symb[r, c, s])
+                            model.add_bool_or([symb[rr,cc,'|'], symb[rr,cc,'7'], symb[rr,cc,'J'], symb[rr,cc,'#']]).only_enforce_if(symb[r, c, s])
                         else:
-                            model.add_bool_or([symb[r,c-1,'-'], symb[r,c-1,'L'], symb[r,c-1,'F']]).only_enforce_if(symb[r, c, s])
+                            model.add_bool_or([symb[rr,cc,'-'], symb[rr,cc,'L'], symb[rr,cc,'F']]).only_enforce_if(symb[r, c, s])
                     #right
                     if(c<numCols-1):
+                        rr = r
+                        cc = c+1
                         if(s in ['-','L','F']):
-                            model.add_bool_or([symb[r,c+1,'-'], symb[r,c+1,'7'], symb[r,c+1,'J']]).only_enforce_if(symb[r, c, s])
+                            model.add_bool_or([symb[rr,cc,'-'], symb[rr,cc,'7'], symb[rr,cc,'J']]).only_enforce_if(symb[r, c, s])
                         else:
-                            model.add_bool_or([symb[r,c+1,'|'], symb[r,c+1,'L'], symb[r,c+1,'F'], symb[r,c+1,'#']]).only_enforce_if(symb[r, c, s])
+                            model.add_bool_or([symb[rr,cc,'|'], symb[rr,cc,'L'], symb[rr,cc,'F'], symb[rr,cc,'#']]).only_enforce_if(symb[r, c, s])
+
             model.add_exactly_one(symb[r, c, s] for s in symbols)
-    #This would be needed if our goal was to minimize the cost. It is not...
-    """ model.minimize(sum(costs[s] * symb[r, c, s] * (1+r+1000*c)
-                   for r in range(numRows)
-                   for c in range(numCols)
-                   for s in symbols)) """
+
+            # Arcs Layer
+            for rr, cc, mine, theirs in ((r, c + 1, ['-','L','F'], ['-','J','7']),    # edge to the right
+                                         (r + 1, c, ['|','F','7'], ['|','J','L'])):     # edge below
+                if rr >= numRows or cc >= numCols:
+                    continue
+                # c1: does cell (r,c) open toward the neighbor?
+                c1 = sum(symb[r, c, t] for t in mine if t in symbols)
+                # c2: does the NEIGHBOR open back toward (r,c)?
+                c2 = sum(symb[rr, cc, t] for t in theirs if t in symbols)
+
+                fwd  = model.new_bool_var(f'arc_{r}_{c}_to_{rr}_{cc}')
+                back = model.new_bool_var(f'arc_{rr}_{cc}_to_{r}_{c}')
+                model.add(fwd + back == c1)
+                model.add(fwd + back == c2)
+                arcs.append((node(r, c, numCols),   node(rr, cc, numCols), fwd))
+                arcs.append((node(rr, cc, numCols), node(r, c, numCols),   back))
+
+    model.add_circuit(arcs)
 
     return model,symb
 
 solver = cp_model.CpSolver()
-model,symb = getModel()
+model,symb = getModel(processor)
 status = solver.Solve(model)
 for key in symb.keys():
     if(solver.value(symb[key])==1):
