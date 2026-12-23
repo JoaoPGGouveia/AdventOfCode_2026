@@ -24,7 +24,6 @@ def getDic(filename):
     return dic
 
 def mode(lst):
-    #print(f'mode of {lst}')
     return max(set(lst), key=lst.count)
 
 def getGrid(filename):
@@ -33,7 +32,7 @@ def getGrid(filename):
     values = list(dic.values())
     dim = int(np.sqrt(len(dic.values())))
     grid = -1*np.ones((dim,dim))
-    #get the corners
+    
     corners = [v for i,v in enumerate(keys) if len(values[i])==2]    
     grid[0,0] = corners[0]
     for d in range(1,2*dim):
@@ -75,7 +74,6 @@ def partOne(filename):
     _,grid,dim = getGrid(filename)
     return grid[(dim-1)//2,(dim-1)//2]
 
-
 def partTwo(filename,coord,cell):
     _,grid,_ = getGrid(filename)
     grid = np.array(grid)
@@ -113,6 +111,8 @@ def partTwo(filename,coord,cell):
     return c_tilda
 
 
-print(partOne('day6_input.txt'))
-print(partTwo('day6_tst.txt',[[11,20],[10,22],[12,20]],7))
-print(partTwo('day6_input.txt',[[47,30],[29,59],[56,35]],2026))
+p1 = partOne('day6_input.txt')
+p2 = partTwo('day6_input.txt',[[47,30],[29,59],[56,35]],2026)
+
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')

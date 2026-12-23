@@ -33,9 +33,8 @@ def numIterationsNeeded(seed, pS, pL):
     size = int(a+n*(n+1)/2)
     return n, size
 
-p_test = algorithm('abcde',60,8)
-print(f'{p_test} - {p_test == 'dceacbed'}') # -> dceacbed
-p_one = algorithm('nrjgmfpv',1492,16)
-print(f'{p_one} - {p_one == 'gngnvpfmrjnvgjpf'}')
-p_two = algorithm('nrjgmfpv',100000000001492,16)
-print(p_two)
+p1 = algorithm('nrjgmfpv',1492,16)
+p2 = algorithm('nrjgmfpv',100000000001492,16)
+
+print(f'The result of part One is {p1}')
+print(f'The result of part One is {p2}')

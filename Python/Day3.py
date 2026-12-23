@@ -52,5 +52,8 @@ def partTwo(forest,forestFull):
     return numSquares
 
 forest,forestFull = readFile("day3_input.txt")
-print(partOne(forest))
-print(partTwo(forest,forestFull))
+p1 = partOne(forest)
+p2 = partTwo(forest,forestFull)
+
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')

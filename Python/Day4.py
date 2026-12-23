@@ -44,24 +44,16 @@ def minNumber(s):
 
     return len(s)
 
-def main(filename):
+def process(filename):
     res=0
     with open(filename, "r") as file:
         for line in file.readlines():
             res+=minNumber(line.strip('\n'))
     return res
-# Tests
 
-""" print(f'{minNumber("rgbrgbrgbr")} - 3')
-print(f'{minNumber("?rv")} - 2')
-print(f'{minNumber("o??v???y")} - 5')
-print(f'{minNumber("??bg?v??")} - 4')
-print(f'{minNumber("??b?????")} - 1')
-print(f'{minNumber("???")} - 1') """
+p1 = process("day4_input_ns.txt")
+p2 = process("day4_input.txt")
 
-# Part One
-print(main("day4_input_ns.txt"))
-
-# Part Two
-print(main("day4_input.txt"))
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')
 

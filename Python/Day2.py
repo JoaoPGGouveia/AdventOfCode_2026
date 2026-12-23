@@ -24,10 +24,12 @@ def partTwo(program):
 
 
 
-def main():
-    with open("day2_input.txt",'r') as file:
-        program = file.readline()
-    print(partOne(program))
-    print(partTwo(program))
 
-main()
+with open("day2_input.txt",'r') as file:
+    program = file.readline()
+
+p1 = partOne(program)
+p2 = partTwo(program)
+
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')

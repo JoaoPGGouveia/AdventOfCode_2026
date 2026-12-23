@@ -1,4 +1,3 @@
-import time
 inverted = {'n':'s','s':'n','w':'e','e':'w'}
 
 """ Part I """
@@ -215,18 +214,14 @@ def getRooms(filename):
     rooms[name]=Room(name,recursiveMap,mundaneMap,computeCosts(mundaneMap))
     return rooms
 
-t1 = time.time()
 rooms = getRooms("day12_input.txt")
-print(time.time()-t1)
 recursive = {}
 costs   = {}
 for key in rooms.keys():
     recursive[key]=rooms[key].getRecursive()
     costs[key]=rooms[key].getCost()
 
-for i in range(8):
-    t1 = time.time()
+for i in range(9):
     costs = computeCostsRecursive(costs,recursive) 
-    print(f'Iteration {i} - {costs['T']['ew']-1} - {time.time()-t1}') #The -1 here discounts the starting point
 
-#This implementation is such that every iteration takes approximatelly the same amount of time. That time depends only on the size of the room
+print(f'The final result for the puzzle is {costs['T']['ew']-1}') #The -1 here discounts the starting point

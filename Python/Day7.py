@@ -41,9 +41,11 @@ def processInstruction(dic,key,o=''):
             dic[key] = r
             return dic, r
 
-d = generateInstructions('day7_input.txt')
-d,r = processInstruction(d,'SHOVEL')
-print(r)
+def partOne(filename,place):
+    d = generateInstructions(filename)
+    d,r = processInstruction(d,place)
+    return r
+
 
 # Part II gets harder and an algebraic solver is needed
 from z3 import Real, Solver, sat
@@ -92,9 +94,16 @@ def getModel(filename):
         print("Impossible to Solve")
         return -1
 
-model,variables = getModel('day7_input.txt')
-print(len(variables.keys()))
-x = variables['X']
-shovel = variables['SHOVEL']
-print(f'[{model.evaluate(shovel[0])},{model.evaluate(shovel[1])}]')
-print(f'[{model.evaluate(x[0])},{model.evaluate(x[1])}]')
+def partTwo(filename,place):
+    model,variables = getModel(filename)
+    x = variables[place]
+    return (model.evaluate(x[0]),model.evaluate(x[1]))
+
+
+p1 = partOne('day7_input.txt','SHOVEL')
+p2 = partTwo('day7_input.txt','X')
+
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')
+
+

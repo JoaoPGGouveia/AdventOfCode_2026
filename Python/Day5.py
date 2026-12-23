@@ -64,8 +64,8 @@ def partTwo(input, maxDigits):
 
     return np.sum(np.unique(values))
 
+p1 = partOne(input_real)
+p2 = partTwo(input_real,4)
 
-
-print(partOne(input_real)) #14771
-print(partTwo(input_test,4)) #35332647
-print(partTwo(input_real,4)) #43203833
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')

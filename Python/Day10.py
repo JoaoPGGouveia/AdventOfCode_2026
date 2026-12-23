@@ -1,4 +1,3 @@
-import time
 import heapq
 import copy
 
@@ -109,7 +108,6 @@ def partOne(filename):
 
 ''' Part II '''
 
-
 def heuristic(positions,regMap):
     cost = []
     for position in positions:
@@ -206,11 +204,8 @@ def partTwo(filename):
         res*=cost
     return res
 
-t1 = time.time()
-r1 = partOne("day10_input.txt")
-t2 = time.time()
-r2 = partTwo("day10_input.txt")
-t3 = time.time()
+p1 = partOne("day10_input.txt")
+p2 = partTwo("day10_input.txt")
 
-print(f'The final result for part One is {r1} and it ran in {t2-t1}s')
-print(f'The final result for part Two is {r2} and it ran in {t3-t2}s')
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')

@@ -1,5 +1,5 @@
-import matplotlib.pyplot as plt
 
+''' Part 1 '''
 def processFile(filename, acc):
     with open(filename,"r") as file:
         for line in file.readlines():
@@ -13,11 +13,8 @@ def processFile(filename, acc):
                 acc = eval(operation)
     return acc
 
-#print(processFile('day11_tst.txt',412))
-
 ''' Part 2 '''
 import numpy as np
-import time
 
 def applyCond(cond,targets,reverse = False):
     goals = []
@@ -120,7 +117,9 @@ def processFileReverse(filename,target):
         idx-=1
     return origins
 
-t1 = time.time()
+p1 = processFile('day11_input.txt',2026);
 origins = processFileReverse("day11_input.txt",2026)
-print(f'{computeNumValues(origins)} - {time.time()-t1}')
+p2 = computeNumValues(origins)
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')
 

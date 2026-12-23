@@ -22,5 +22,8 @@ def partTwo(filename):
     v = processFile(filename)    
     return v[0]*v[1]*v[2]
 
-print(partOne("day1_input.txt"))
-print(partTwo("day1_input.txt"))
+p1 = partOne("day1_input.txt")
+p2 = partTwo("day1_input.txt")
+
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')

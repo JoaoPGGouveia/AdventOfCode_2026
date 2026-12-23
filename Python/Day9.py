@@ -133,7 +133,7 @@ def completeGrid(grid):
 
 grid = getGrid('day9_input.txt')
 gridComplete,processor = completeGrid(grid)
-print(computeCost(gridComplete))
+p1 = computeCost(gridComplete)
 
 '''Part II'''
 
@@ -150,7 +150,6 @@ def getModel(processor):
     arcs=[]
 
     symbols = list(costs.keys())
-    #symbols.remove('.')
     numCols = len(grid[0])
     numRows = len(grid)
 
@@ -209,14 +208,12 @@ def getModel(processor):
             model.add_exactly_one(symb[r, c, s] for s in symbols)
 
             # Arcs Layer
-            for rr, cc, mine, theirs in ((r, c + 1, ['-','L','F'], ['-','J','7']),    # edge to the right
+            for rr, cc, outwards, inwards in ((r, c + 1, ['-','L','F'], ['-','J','7']),    # edge to the right
                                          (r + 1, c, ['|','F','7'], ['|','J','L'])):     # edge below
                 if rr >= numRows or cc >= numCols:
                     continue
-                # c1: does cell (r,c) open toward the neighbor?
-                c1 = sum(symb[r, c, t] for t in mine if t in symbols)
-                # c2: does the NEIGHBOR open back toward (r,c)?
-                c2 = sum(symb[rr, cc, t] for t in theirs if t in symbols)
+                c1 = sum(symb[r, c, t] for t in outwards)
+                c2 = sum(symb[rr, cc, t] for t in inwards)
 
                 fwd  = model.new_bool_var(f'arc_{r}_{c}_to_{rr}_{cc}')
                 back = model.new_bool_var(f'arc_{rr}_{cc}_to_{r}_{c}')
@@ -239,6 +236,7 @@ for key in symb.keys():
         s = key[2]
         grid[r][c] = s
 
-printGrid(grid)
-print(computeCost(grid))
-print(solver.StatusName(status))
+p2 = computeCost(grid)
+
+print(f'The result of part One is {p1}')
+print(f'The result of part Two is {p2}')
